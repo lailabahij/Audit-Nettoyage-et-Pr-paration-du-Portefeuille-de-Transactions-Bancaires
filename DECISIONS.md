@@ -58,9 +58,9 @@ Corriger les anomalies identifiées lors de l'exploration pour obtenir un datase
    - Nettoyer la colonne `agence`.
 
 8. **Traitement des valeurs manquantes** (`fillna`, `median`, `mode`)  
-   - Colonnes numériques : imputation par la médiane.  
-   - Colonnes catégoriques : imputation par le mode.  
-   - Colonnes datetime : imputation par la médiane.
+   - **Colonnes numériques** : remplacement des valeurs manquantes par la **médiane** (valeur centrale, moins sensible aux outliers).  
+   - **Colonnes catégoriques** : remplacement par le **mode** (valeur la plus fréquente, préserve la distribution).  
+   - **Colonnes datetime** : remplacement par la **médiane** (date centrale, moins sensible aux valeurs extrêmes).  
 
 ### Logique générale
 - Chaque fonction appliquée **corrige un problème spécifique identifié lors de l'exploration**.  
@@ -79,7 +79,7 @@ Identifier les transactions et scores clients hors bornes et marquer les anomali
    - Flagger ces transactions via une colonne `anomaly_montant`.
 
 2. **Détection des anomalies sur le score crédit client** (`quantile`, IQR, seuils métier)  
-   - Identifier les scores négatifs ou > 850.  
+   - Identifier les scores en dehors du seuil FICO [300, 850] considérés comme invalides.  
    - Flagger via `anomaly_score`.
 
 3. **Création d’un indicateur global d’anomalie** (`is_anomaly`)  
@@ -92,7 +92,7 @@ Identifier les transactions et scores clients hors bornes et marquer les anomali
 
 ### Logique générale
 - IQR est utilisé pour détecter les valeurs extrêmes robustes aux outliers.  
-- Les seuils métier sur le score crédit complètent la détection pour respecter la réalité bancaire.  
+- Les seuils métier (FICO : [300, 850]) garantissent la cohérence des scores de crédit.  
 - Le flag `is_anomaly` rend le traitement transparent et réversible.
 --- 
 ## 4️⃣ Feature Engineering / Enrichissement
@@ -124,7 +124,9 @@ Créer des indicateurs métier et enrichir le dataset pour analyses et dashboard
    - Nombre de produits distincts (`nb_produits_distincts`).  
    - Utile pour profilage et analyses segmentées.
 
-6. **Taux de transactions rejetées par agence** (`groupby` + `count`, `map`)  
+6. **Taux de transactions rejetées par agence** (`groupby` + `count`, `map`)
+   `Objectif` 
+   Connaître le pourcentage de transactions rejetées pour chaque agence
    - Calcul de `taux_rejet = nb_rejete / total_transactions * 100`.  
    - `df['taux_rejet'] = df['agence'].map(taux_rejet)` permet d’associer directement la valeur à chaque ligne.
 
